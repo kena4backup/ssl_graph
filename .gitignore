@@ -1,0 +1,6 @@
+*.pc
+*/__pycache__/
+*/*/__pycache__
+poetry.lock
+
+data/circuit_completion/processed/*

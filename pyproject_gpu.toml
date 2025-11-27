@@ -1,0 +1,21 @@
+[tool.poetry]
+name = "pcb-graph-ssl"
+version = "0.1.0"
+description = ""
+authors = ["klema", "pasplett"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = ">=3.9"
+torch = {version = "2.7.1", source="torchcuda"}
+torch-geometric = "2.6.1"
+pyspice = "^1.5"
+
+[[tool.poetry.source]]
+name = "torchcuda"
+url = "https://download.pytorch.org/whl/cu118"
+priority = "explicit"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
