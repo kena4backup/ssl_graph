@@ -1,0 +1,76 @@
+import torch
+from torch.nn import Module, ReLU, Sequential, Linear, ModuleList, BatchNorm1d, Dropout
+import torch.nn.functional as F
+import torch_geometric.data as Data
+import torch_geometric.nn as nn
+from torch_geometric.nn.pool import global_add_pool
+from typing import Callable, Union
+
+
+def make_mlp(in_dim : int, hidden_dims :  Union[int , list[int]],
+              activation: Callable[[], Module] = ReLU,
+              batchnorm :bool = False, dropout :torch.float = 0, hidden_layers: int = 2) -> Sequential:
+    """Helper to build the small MLP used inside GINConv blocks."""
+    if isinstance(hidden_dims, int):
+        hidden_dims = [hidden_dims]*2
+
+    dims = [in_dim, *hidden_dims]
+    layers = []
+    for i in range(len(dims) - 1):
+        in_d, out_d = dims[i], dims[i + 1]
+        layers.append(Linear(in_d, out_d))
+        if batchnorm:
+            layers.append(BatchNorm1d(out_d))
+        layers.append(activation())
+        if dropout > 0:
+                layers.append(Dropout(dropout))
+    net = Sequential(*layers)
+    return net
+
+class SimpleGIN(Module):
+    def __init__(self, in_channels : int, hidden_channels: Union[int, list[int]], num_layers : int,
+                num_classes : int, train_eps: bool = True, drop_prob: float = 0.2):
+        super().__init__()
+        self.drop_prob = drop_prob
+
+        if isinstance(hidden_channels, int):
+            hidden_channels = [hidden_channels] * num_layers
+        if isinstance(hidden_channels, list) and len(hidden_channels) != num_layers:
+            raise ValueError("Length of hidden_channels list must match num_layers")
+        
+        dims = [in_channels, *hidden_channels]
+
+
+        self.convs = ModuleList()
+        for i in range(num_layers):
+            in_channels = dims[i]
+            hidden_channel = dims[i + 1]
+            # print(make_mlp(in_channels, hidden_channel))
+            self.convs.append(nn.GINConv(make_mlp(in_channels, hidden_channel), train_eps=train_eps))
+       
+        hidden = sum(hidden_channels)  # total hidden size across all layers
+        self.lin1 = Linear(hidden, dims[-1])
+        self.lin2 = Linear(dims[-1], num_classes)
+
+    def reset_parameters(self):
+
+        for conv in self.convs:
+            conv.reset_parameters()
+        self.lin1.reset_parameters()
+        self.lin2.reset_parameters()
+
+    def forward(self, data: Data.DataLoader) -> torch.Tensor:
+        xs = []
+        x , edge_index, batch = data.x, data.edge_index, data.batch
+        for conv in self.convs:
+            x =conv(x, edge_index).relu()
+            xs += [x]
+        
+        x = global_add_pool(torch.cat(xs, dim=1), batch)
+        x = F.relu(self.lin1(x))
+        x = F.dropout(x, p=self.drop_prob, training=self.training)
+
+        x = F.log_softmax(self.lin2(x), dim=-1)
+        return x
+
+

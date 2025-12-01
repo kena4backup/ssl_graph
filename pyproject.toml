@@ -10,6 +10,8 @@ python = "^3.9"
 torch = {version = "2.7.1", source="torchcpu"}
 torch-geometric = "2.6.1"
 pyspice = "^1.5"
+jupyterlab = "^4.5.0"
+scikit-learn = "1.5.2"
 
 [[tool.poetry.source]]
 name = "torchcpu"

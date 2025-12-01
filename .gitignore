@@ -4,3 +4,14 @@
 poetry.lock
 
 data/circuit_completion/processed/*
+jupyter_log*
+start_jupyter.sh
+
+src/pcb_graph_ssl/Load_anwar_data_dataset/*
+src/pcb_graph_ssl/training_metric/*
+src/pcb_graph_ssl/.ipynb_checkpoints/*
+tests/.ipynb_checkpoints/*
+.ipynb_checkpoints/*
+src/pcb_graph_ssl/training_err*
+src/pcb_graph_ssl/training_log*
+*.sh
