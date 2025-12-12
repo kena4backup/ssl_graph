@@ -9,7 +9,7 @@ from typing import Callable, Union
 
 def make_mlp(in_dim : int, hidden_dims :  Union[int , list[int]],
               activation: Callable[[], Module] = ReLU,
-              batchnorm :bool = False, dropout :torch.float = 0, hidden_layers: int = 2) -> Sequential:
+              batchnorm :bool = False, dropout :torch.float = 0) -> Sequential:
     """Helper to build the small MLP used inside GINConv blocks."""
     if isinstance(hidden_dims, int):
         hidden_dims = [hidden_dims]*2
@@ -29,16 +29,18 @@ def make_mlp(in_dim : int, hidden_dims :  Union[int , list[int]],
 
 class SimpleGIN(Module):
     def __init__(self, in_channels : int, hidden_channels: Union[int, list[int]], num_layers : int,
-                num_classes : int, train_eps: bool = True, drop_prob: float = 0.2):
+                num_classes : int, train_eps: bool = True, drop_prob: float = 0.2, last_mlp_layer: bool = True):
         super().__init__()
+        self.hidden_channels = hidden_channels
         self.drop_prob = drop_prob
+        self.last_mlp_layer = last_mlp_layer
 
-        if isinstance(hidden_channels, int):
-            hidden_channels = [hidden_channels] * num_layers
-        if isinstance(hidden_channels, list) and len(hidden_channels) != num_layers:
+        if isinstance(self.hidden_channels, int):
+            self.hidden_channels = [self.hidden_channels] * num_layers
+        if isinstance(self.hidden_channels, list) and len(self.hidden_channels) != num_layers:
             raise ValueError("Length of hidden_channels list must match num_layers")
         
-        dims = [in_channels, *hidden_channels]
+        dims = [in_channels, *self.hidden_channels]
 
 
         self.convs = ModuleList()
@@ -48,9 +50,10 @@ class SimpleGIN(Module):
             # print(make_mlp(in_channels, hidden_channel))
             self.convs.append(nn.GINConv(make_mlp(in_channels, hidden_channel), train_eps=train_eps))
        
-        hidden = sum(hidden_channels)  # total hidden size across all layers
-        self.lin1 = Linear(hidden, dims[-1])
-        self.lin2 = Linear(dims[-1], num_classes)
+        hidden = sum(self.hidden_channels)  # total hidden size across all layers´
+        if self.last_mlp_layer:
+            self.lin1 = Linear(hidden, dims[-1])
+            self.lin2 = Linear(dims[-1], num_classes)
 
     def reset_parameters(self):
 
@@ -59,7 +62,13 @@ class SimpleGIN(Module):
         self.lin1.reset_parameters()
         self.lin2.reset_parameters()
 
-    def forward(self, data: Data.DataLoader) -> torch.Tensor:
+    def forward(self, data: Data.Batch) -> torch.Tensor:
+        '''
+        Docstring for forward
+        
+        :param data: A batch of graphs collated by the DataLoader
+        :type data: torch_geometric.data.Batch
+        '''
         xs = []
         x , edge_index, batch = data.x, data.edge_index, data.batch
         for conv in self.convs:
@@ -67,10 +76,19 @@ class SimpleGIN(Module):
             xs += [x]
         
         x = global_add_pool(torch.cat(xs, dim=1), batch)
-        x = F.relu(self.lin1(x))
-        x = F.dropout(x, p=self.drop_prob, training=self.training)
-
-        x = F.log_softmax(self.lin2(x), dim=-1)
+        if self.last_mlp_layer:
+            x = F.relu(self.lin1(x))
+            x = F.dropout(x, p=self.drop_prob, training=self.training)
+            x = F.log_softmax(self.lin2(x), dim=-1)
         return x
 
-
+def make_mlp_head(in_dim : int, hidden_dims : list[int]) -> Sequential:
+    """Simple 2-layer MLP for classification head (no activation on output)."""
+    
+    # hidden_dims should be [hidden_dim, output_dim]
+    layers = [
+        Linear(in_dim, hidden_dims[0]),
+        ReLU(),
+        Linear(hidden_dims[0], hidden_dims[1])
+    ]
+    return Sequential(*layers)
