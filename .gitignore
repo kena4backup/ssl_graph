@@ -1,4 +1,4 @@
-*.pc
+../pre_train_ssl/*.pc
 */__pycache__/
 */*/__pycache__
 poetry.lock
@@ -11,7 +11,18 @@ src/pcb_graph_ssl/Load_anwar_data_dataset/*
 src/pcb_graph_ssl/training_metric/*
 src/pcb_graph_ssl/.ipynb_checkpoints/*
 tests/.ipynb_checkpoints/*
-.ipynb_checkpoints/*
+
 src/pcb_graph_ssl/training_err*
 src/pcb_graph_ssl/training_log*
 *.sh
+*.err
+*.out
+*.pt
+*.ipynb
+src/pcb_graph_ssl/finetune/finetune_saved/*
+src/pcb_graph_ssl/pre_train_ssl/pretraining_saved/*
+src/pcb_graph_ssl/training_saved/*
+*kena.py
+.ipynb_checkpoints/
+__pycache__/
+
