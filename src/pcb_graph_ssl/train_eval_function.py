@@ -56,6 +56,7 @@ def test(test_loader: DataLoader, model : Module , criterion: Callable ) -> floa
         device = next(model.parameters()).device
     except StopIteration:
         device = torch.device("cpu")
+    f1_estimates = []
 
     for data in test_loader:
         # Move data batch to same device as model
@@ -70,6 +71,8 @@ def test(test_loader: DataLoader, model : Module , criterion: Callable ) -> floa
 
         y.append(y_batch)
         pred.append(pred_batch)
+        fl_1 = f1_score(data.y.cpu(), y_pred.cpu(), average='weighted',zero_division=0)
+        f1_estimates.append(fl_1)
 
     test_loss = loss / len(test_loader.dataset)
     test_accuracy = correct / len(test_loader.dataset)
@@ -80,4 +83,4 @@ def test(test_loader: DataLoader, model : Module , criterion: Callable ) -> floa
     test_recall_score = recall_score(y_total, pred_total, average='weighted',zero_division=0)
     test_precision_score = precision_score(y_total, pred_total, average='weighted',zero_division=0)
 
-    return test_loss, test_accuracy, test_f1_score, test_recall_score, test_precision_score
+    return test_loss, test_accuracy, test_f1_score, test_recall_score, test_precision_score , sum(f1_estimates) / len(f1_estimates)

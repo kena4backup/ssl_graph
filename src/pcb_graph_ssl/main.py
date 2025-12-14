@@ -23,14 +23,14 @@ print(f"Using device: {device}")
 parser= argparse.ArgumentParser(description="Graph Classification with GIN")
 parser.add_argument('--dataset_name', type=str, default="ltspice_examples", choices=["kicad_github", "ltspice_demos" , "ltspice_examples"], help='Name of the dataset to use')
 parser.add_argument('--epochs', type=int, default=255, help='training epochs')
-parser.add_argument('--batch_size', type=int, default=32, help='batch size')
+parser.add_argument('--batch_size', type=int, default=128, help='batch size')
 parser.add_argument('--lr', type=float, default=0.01, help='learning rate')
 parser.add_argument('--num_layers', type=int, default=4, help='Number of GIN layers')
 parser.add_argument('--hidden_channels', type=int, nargs='+', default=34, help='Number of hidden channels per GIN layer')
-parser.add_argument('--seeds', type=int, nargs='+', default=[862, 5432, 7832, 67432, 323221 ], help='seeds list for multiple runs')
-# [42, 453, 862, 7472, 2911]
+parser.add_argument('--seeds', type=int, nargs='+', default=[781, 236, 979, 618, 810], help='seeds list for multiple runs')
+# [42, 453, 862, 7472, 2911] 
 parser.add_argument('--lr_decay_step_size', type=int, default=50, help='Step size for learning rate decay')
-parser.add_argument('--lr_decay_factor', type=float, default=0.25, help='Decay factor for learning rate decay')
+parser.add_argument('--lr_decay_factor', type=float, default=0.5, help='Decay factor for learning rate decay')
 args= parser.parse_args()
 
 
@@ -39,6 +39,9 @@ test_dataset =PCBDataset(name=  args.dataset_name, split="test")
 
 train_dataloader = DataLoader(train_dataset, batch_size=args.batch_size, shuffle=True)
 test_dataloader = DataLoader(test_dataset, batch_size=args.batch_size, shuffle=True)
+
+now = datetime.now()
+time=now.strftime("%Y%m%d_%H%M%S")
 
 def train_test_initiate(train_loader: DataLoader,test_loader: DataLoader, epochs: int = 255, 
                         num_layers: int = 4, hidden_channels: int = 34
@@ -63,45 +66,72 @@ def train_test_initiate(train_loader: DataLoader,test_loader: DataLoader, epochs
     gamma=args.lr_decay_factor          # lr_decay_factor
         )
 
-    now = datetime.now()
-    output_file = f"training_saved/metrics/{args.dataset_name}_{seed}_{args.lr}_{args.epochs}.csv"
+
+    output_file = f"training_saved/metrics/{args.dataset_name}_{seed}_{args.lr}_{args.epochs}_{args.batch_size}_{time}.csv"
 
     # output_file = f"training_metric/training_results_{args.dataset_name}_{now.strftime('%Y%m%d_%H%M%S')}.csv"
     with open(output_file, 'w') as f:
         header = "Epoch,Train Loss,Test Loss,Test Accuracy,Test F1 Score,Test Recall,Test Precision\n"
         f.write(header)
+        best_f1_score = 0.0
+        best_f1_estimate = 0.0
 
         for epoch in range(epochs):
             train_loss = train(train_loader, model, optimizer, criterion)
-            test_loss, test_accuracy, test_f1_score, test_recall_score, test_precision_score = test(test_loader, model, criterion)
-            scheduler.step()
+            test_loss, test_accuracy, test_f1_score, test_recall_score, test_precision_score, test_f1_estimate = test(test_loader, model, criterion)
+            # scheduler.step()
+            if epoch % args.lr_decay_step_size == 0:
+                for param_group in optimizer.param_groups:
+                    param_group['lr'] = args.lr_decay_factor * param_group['lr']
 
             print(f'Epoch: {epoch:03d}, Train Loss: {train_loss:.4f}, Test Loss: {test_loss:.4f}, '
                   f'Test Accuracy: {test_accuracy:.4f}, Test F1 Score: {test_f1_score:.4f}, '
-                  f'Test Recall: {test_recall_score:.4f}, Test Precision: {test_precision_score:.4f}')
+                  f'Test Recall: {test_recall_score:.4f}, Test Precision: {test_precision_score:.4f}, Test F1 Estimate: {test_f1_estimate:.4f}')
             
             output_line = (
                 f'{epoch:03d},{train_loss:.4f},{test_loss:.4f},{test_accuracy:.4f},'
-                f'{test_f1_score:.4f},{test_recall_score:.4f},{test_precision_score:.4f}')
+                f'{test_f1_score:.4f},{test_recall_score:.4f},{test_precision_score:.4f},{test_f1_estimate:.4f}')
+            if test_f1_score > best_f1_score:
+                best_f1_score = test_f1_score
+            if test_f1_estimate > best_f1_estimate:
+                best_f1_estimate = test_f1_estimate
             
 
             # 3. Write to the file
             f.write(output_line + '\n')
             
         save_model(model, 
-                   model_path=f'training_saved/models/{seed}_{args.dataset_name}_model_epoch_{epoch}.pt',
-                   weights_path=f'training_saved/weights/{seed}_{args.dataset_name}_weights_epoch_{epoch}.pt')
+                   model_path=f'training_saved/models/{seed}_{args.dataset_name}_model_epoch_{epoch}_{args.batch_size}_{time}.pt',
+                   weights_path=f'training_saved/weights/{seed}_{args.dataset_name}_weights_epoch_{epoch}_{args.batch_size}_{time}.pt')
     print(f"***** Training finished for {args.dataset_name}. Results saved to {output_file} *****") 
+    return test_f1_score, test_f1_estimate, best_f1_score, best_f1_estimate
 
 
 
 if __name__ == "__main__": 
+    test_f1=[]
+    test_f1_estimate=[]
+    best_f1_scores = []
+    best_f1_estimates = []
     for seed in args.seeds:
-        print(f"***** Starting training with seed {seed} *****")
+        print(f"***** Starting training with seed {seed} *****")  
         seed_everything(seed)
-        train_test_initiate(train_loader=train_dataloader,test_loader=test_dataloader, epochs=args.epochs, num_layers=args.num_layers, hidden_channels=args.hidden_channels)
-
-
-# ./run_cpu.sh main.py cpu-epyc-5 --dataset_name ltspice_examples --epochs 100 --seeds 862
-# ./run_cpu.sh main.py cpu-epyc-5 --dataset_name ltspice_examples
-# ./run_cpu.sh main.py cpu-epyc-5 --dataset_name ltspice_examples
+        test_f1_score, test_f1_est, best_f1_score, best_f1_est = train_test_initiate(train_loader=train_dataloader,test_loader=test_dataloader, epochs=args.epochs, num_layers=args.num_layers, hidden_channels=args.hidden_channels)
+        test_f1.append(test_f1_score)
+        test_f1_estimate.append(test_f1_est)
+        best_f1_scores.append(best_f1_score)
+        best_f1_estimates.append(best_f1_est)
+    avg_f1= sum(test_f1)/len(test_f1)
+    avg_f1_est= sum(test_f1_estimate)/len(test_f1_estimate)
+    avg_best_f1= sum(best_f1_scores)/len(best_f1_scores)
+    avg_best_f1_est= sum(best_f1_estimates)/len(best_f1_estimates)
+    print(f"***** Average Best Test F1 Score over seeds {args.seeds}: {avg_best_f1:.4f} *****")
+    print(f"***** Average Best Test F1 Estimate over seeds {args.seeds}: {avg_best_f1_est:.4f} *****")
+    print(f"***** Average Test F1 Score over seeds {args.seeds}: {avg_f1:.4f} *****")
+    print(f"***** Average Test F1 Estimate over seeds {args.seeds}: {avg_f1_est:.4f} *****")
+    file = f"training_saved/metrics/avg_{args.dataset_name}_{seed}_{args.epochs}_{args.batch_size}.csv"
+    with open(file, 'w') as f:
+        header = "Seeds,Average Test F1 Score,Average Test F1 Estimate,Average Best Test F1 Score,Average Best Test F1 Estimate\n"
+        f.write(header)
+        output_line = f"{args.seeds},{avg_f1:.4f},{avg_f1_est:.4f},{avg_best_f1:.4f},{avg_best_f1_est:.4f}\n"
+        f.write(output_line)
