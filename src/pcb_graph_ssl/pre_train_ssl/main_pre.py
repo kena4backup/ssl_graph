@@ -10,6 +10,7 @@ from torch.nn import Module
 from copy import deepcopy
 from typing import Callable
 from datetime import datetime
+from pathlib import Path
 
 
 from pcb_graph_ssl.dataset import PCBDataset
@@ -34,11 +35,13 @@ parser.add_argument('--batch_size', type=int, default=32, help='batch size')
 parser.add_argument('--lr', type=float, default=0.01, help='learning rate')
 parser.add_argument('--num_layers', type=int, default=4, help='Number of GIN layers')
 parser.add_argument('--hidden_channels', type=int, nargs='+', default=34, help='Number of hidden channels per GIN layer')
-parser.add_argument('--seeds', type=int, nargs='+', default=[862], help='seeds list for multiple runs')
+parser.add_argument('--seeds', type=int, nargs='+', default=[781, 236, 979, 618, 810], help='seeds list for multiple runs')
 parser.add_argument('--lr_decay_step_size', type=int, default=50, help='Step size for learning rate decay')
-parser.add_argument('--lr_decay_factor', type=float, default=0.25, help='Decay factor for learning rate decay')
+parser.add_argument('--lr_decay_factor', type=float, default=0.5, help='Decay factor for learning rate decay')
 args= parser.parse_args()
 
+now = datetime.now()
+current_time = now.strftime("%Y%m%d_%H%M%S")
 
 def train_test_initiate_pre(dataset_name: str, 
                         lr: float = 0.01, lr_decay_step_size: int = 50, lr_decay_factor: float = 0.25) -> None:
@@ -74,9 +77,16 @@ def train_test_initiate_pre(dataset_name: str,
     step_size=lr_decay_step_size,      # lr_decay_step_size
     gamma=lr_decay_factor               # lr_decay_factor
     )
+    file = f'saved_pre_and_finetune/{dataset_name}_{args.aug_type_1}_{args.aug_type_2}'
+    path = Path(file)
+    path.mkdir(parents=True, exist_ok=True)
 
-    # current_time = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_file = f"pretraining_saved/metrics/{seed}_{dataset_name}_{args.aug_type_1}_{args.aug_prob_1}_{args.aug_type_2}_{args.aug_prob_2}_{args.epochs}.csv"
+    # Create the directory
+    # parents=True: creates missing parent folders (like 'data' and 'reports')
+    # exist_ok=True: does nothing if the folder already exists (prevents errors)
+    output_file = path / f'{current_time}_{seed}_{args.aug_prob_1}_{args.aug_prob_2}_{args.epochs}_{args.batch_size}_{args.lr}_metrics.csv'
+
+    # output_file = f"pretraining_saved/metrics/{seed}_{dataset_name}_{args.aug_type_1}_{args.aug_prob_1}_{args.aug_type_2}_{args.aug_prob_2}_{args.epochs}.csv"
     with open(output_file, 'w') as f:
         f.write("epoch,train_loss\n")
                 
@@ -87,8 +97,9 @@ def train_test_initiate_pre(dataset_name: str,
             f.write(f"{epoch},{train_loss:.4f}\n")
 
         save_model(model.get_encoder(), 
-                   model_path=f'pretraining_saved/encoder_models/{seed}_{dataset_name}_{args.aug_type_1}_{args.aug_prob_1}_{args.aug_type_2}_{args.aug_prob_2}.pt',
-                   weights_path=f'pretraining_saved/weights/{seed}_{dataset_name}_{args.aug_type_1}_{args.aug_prob_1}_{args.aug_type_2}_{args.aug_prob_2}.pt')
+            model_path=  path / f'{current_time}_{seed}_{args.aug_prob_1}_{args.aug_prob_2}_{args.epochs}_{args.batch_size}_{args.lr}_encoderModel.pt')
+                #    model_path=f'pretraining_saved/encoder_models/{seed}_{dataset_name}_{args.aug_type_1}_{args.aug_prob_1}_{args.aug_type_2}_{args.aug_prob_2}.pt',
+                #    weights_path=f'pretraining_saved/weights/{seed}_{dataset_name}_{args.aug_type_1}_{args.aug_prob_1}_{args.aug_type_2}_{args.aug_prob_2}.pt')
         
 
 if __name__ == '__main__':
@@ -97,3 +108,15 @@ if __name__ == '__main__':
         seed_everything(seed)
         train_test_initiate_pre(dataset_name=args.dataset_name, lr=args.lr, lr_decay_step_size=args.lr_decay_step_size, lr_decay_factor=args.lr_decay_factor)
     
+# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name ltspice_demos --aug_type_1 drop_nodes  --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
+# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name ltspice_demos --aug_type_1 drop_nodes  --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.7 --epochs 255  --seeds 781 236 979 618 810
+# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name ltspice_demos --aug_type_1 drop_nodes  --aug_prob_1 0.3 --aug_type_2 none --aug_prob_2 0.0 --epochs 255  --seeds 781 236 979 618 810
+# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name ltspice_demos --aug_type_1 drop_nodes  --aug_prob_1 0.3 --aug_type_2 drop_nodes --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
+
+# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name kicad_github --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 mask_nodes --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
+# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name kicad_github --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 permute_edges --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
+# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name kicad_github --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
+
+# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name ltspice_examples --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 mask_nodes --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
+# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name ltspice_examples --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 permute_edges --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
+# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name ltspice_examples --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810

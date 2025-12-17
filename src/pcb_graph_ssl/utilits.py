@@ -174,7 +174,7 @@ def seed_everything(seed: int) -> None:
 
 
 
-def save_model(model: torch.nn.Module, model_path: str, weights_path: str, description: str = None) -> None:
+def save_model(model: torch.nn.Module, model_path: str, weights_path: Optional[str] = None, description: str = None) -> None:
     """
     Saves the entire model to the specified path.
     
@@ -189,8 +189,11 @@ def save_model(model: torch.nn.Module, model_path: str, weights_path: str, descr
         torch.save(package, model_path)
     else:
         torch.save(model, model_path)
-    torch.save(model.state_dict(), weights_path)
-    print(f"Model saved to {model_path} and weights saved to {weights_path}")
+    if weights_path is not None:
+        torch.save(model.state_dict(), weights_path)
+        print(f"Model saved to {model_path} and weights saved to {weights_path}")
+    else:
+        print(f"Model saved to {model_path}")
 
 
 def load_model(
