@@ -27,7 +27,7 @@ class PCBDataset(InMemoryDataset):
         pre_transform: Optional[Callable] = None,
         force_reload: bool = False,
         aug_type: Optional[str] = None,
-        aug_prob: Optional[float] = None
+        aug_ratio: Optional[float] = None
     ):
         assert name in self.circuit_datasets
         self.name = name
@@ -38,7 +38,7 @@ class PCBDataset(InMemoryDataset):
         super().__init__(root, transform, pre_transform, force_reload=force_reload)
         self.data, self.slices = torch.load(self.processed_paths[0], weights_only=False)
         self.aug_type = aug_type
-        self.aug_prob = aug_prob
+        self.aug_ratio = aug_ratio
 
     @property
     def raw_file_names(self) -> List[str]:
@@ -113,22 +113,22 @@ class PCBDataset(InMemoryDataset):
 
         
         if self.aug_type == "drop_nodes":
-            data = drop_nodes(data, self.aug_prob)
+            data = drop_nodes(data, self.aug_ratio)
             return data
         elif self.aug_type == "mask_nodes":
-            data = mask_nodes(data, self.aug_prob)
+            data = mask_nodes(data, self.aug_ratio)
             return data
         elif self.aug_type == "permute_edges":
-            data = permute_edges(data, self.aug_prob)
+            data = permute_edges(data, self.aug_ratio)
             return data
         elif self.aug_type == "subgraph":
-            data = sub_graph(data, self.aug_prob)
+            data = sub_graph(data, self.aug_ratio)
             return data
         elif self.aug_type == "drop_edges_mine":
-            data = drop_edges_mine(data, self.aug_prob)
+            data = drop_edges_mine(data, self.aug_ratio)
             return data
         elif self.aug_type == "drop_nodes_mine":
-            data = drop_nodes_mine(data, self.aug_prob)
+            data = drop_nodes_mine(data, self.aug_ratio)
             return data
         elif self.aug_type == 'none' or self.aug_type is None:
             return data
