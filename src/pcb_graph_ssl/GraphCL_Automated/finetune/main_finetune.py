@@ -12,7 +12,7 @@ import torch_geometric.data as Data
 
 from pcb_graph_ssl.GraphCL_Automated.dataset import PCBDataset, DataLoader
 from pcb_graph_ssl.GraphCL_Automated.utilits import criterion_fn, seed_everything, save_model, load_model, resolve_model_path
-from pcb_graph_ssl.GraphCL_Automated.train_with_joao_update import train
+# from pcb_graph_ssl.GraphCL_Automated.train_with_joao_update import train
 from pcb_graph_ssl.GraphCL_Automated.finetune.models import FinetuneModel, make_mlp_head
 from pcb_graph_ssl.GraphCL_Automated.finetune.train_eval_function import  train, test
 
