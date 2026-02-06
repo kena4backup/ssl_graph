@@ -21,6 +21,7 @@ src/pcb_graph_ssl/training_log*
 *.ipynb
 *.csv
 *.txt
+*.pkl
 src/pcb_graph_ssl/finetune/finetune_saved/*
 src/pcb_graph_ssl/pre_train_ssl/pretraining_saved/*
 src/pcb_graph_ssl/pre_train_ssl/pretraining_saved_past/*
