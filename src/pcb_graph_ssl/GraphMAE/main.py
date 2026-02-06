@@ -133,10 +133,10 @@ if __name__ == "__main__":
 # ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name ltspice_demos --epochs 200 --mask_rate 0.5 --drop_edge_rate 0.3
 # ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name ltspice_demos --epochs 100 --mask_rate 0.5 --drop_edge_rate 0.3
 # ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name kicad_github --epochs 200 --mask_rate 0.5 --drop_edge_rate 0.3
-
-# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name ltspice_examples --epochs 200 --mask_rate 0.5 --drop_edge_rate 0.3
 # ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name kicad_github --epochs 200 
-
-
-# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name ltspice_examples --epochs 100 --mask_rate 0.5 --drop_edge_rate 0.3
 # ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name kicad_github --epochs 100 --mask_rate 0.5 --drop_edge_rate 0.3
+# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name ltspice_examples --epochs 200 --mask_rate 0.5 --drop_edge_rate 0.3
+# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name ltspice_examples --epochs 100 --mask_rate 0.5 --drop_edge_rate 0.3
+
+
+# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name ltspice_examples --epochs 100 --mask_rate 0.5 --drop_edge_rate 0.5
