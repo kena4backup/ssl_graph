@@ -31,6 +31,8 @@ parser.add_argument('--loss_fn', type=str, default="sce", help='Loss function to
 parser.add_argument('--drop_edge_rate', type=float, default=0.0, help='Rate of edge dropping for data augmentation')
 parser.add_argument('--replace_rate', type=float, default=0.1, help='Rate of node feature replacement for data augmentation')
 parser.add_argument('--alpha_l', type=float, default=2, help='Weighting factor for the loss function')
+parser.add_argument('--pretrain_10_percent', action='store_true', 
+                    help='If set, pre-trains on only 10 percent of the training data (default: False)')
 
 args= parser.parse_args()
 
@@ -51,11 +53,16 @@ def train_test_initiate(dataset_name: str, epochs: int = 255,
                         ) -> float:
 
     train_dataset =PCBDataset(name=dataset_name, split="train")
-    
     in_dim=train_dataset.num_features
-    # num_classes=train_dataset.num_classes
+    
+    # Create the 90/10 split
+    if args.pretrain_10_percent:
+        print("Pre-training on 10 percent of the training data...")
+        pretrain_data , _ = train_dataset.get_split_subsets(train_ratio=0.9)
+    else:
+        pretrain_data = train_dataset
 
-    train_dataloader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
+    train_dataloader = DataLoader(pretrain_data, batch_size=batch_size, shuffle=True)
     model = PreModel(
         in_dim=in_dim,
         num_hidden=hidden_channels,
@@ -77,8 +84,11 @@ def train_test_initiate(dataset_name: str, epochs: int = 255,
         step_size=lr_decay_step_size,     
         gamma=lr_decay_factor          
         )
+    if args.pretrain_10_percent:
+        file = f'saved10Percentlog/{dataset_name}'
+    else:
+        file = f'savedlog/{dataset_name}'
     
-    file = f'saved/{dataset_name}'
     path = Path(file)
     path.mkdir(parents=True, exist_ok=True)
 
@@ -129,14 +139,44 @@ if __name__ == "__main__":
             seed=seed
             )
 
-# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name ltspice_demos --epochs 200
-# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name ltspice_demos --epochs 200 --mask_rate 0.5 --drop_edge_rate 0.3
-# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name ltspice_demos --epochs 100 --mask_rate 0.5 --drop_edge_rate 0.3
-# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name kicad_github --epochs 200 --mask_rate 0.5 --drop_edge_rate 0.3
-# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name kicad_github --epochs 200 
-# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name kicad_github --epochs 100 --mask_rate 0.5 --drop_edge_rate 0.3
-# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name ltspice_examples --epochs 200 --mask_rate 0.5 --drop_edge_rate 0.3
-# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name ltspice_examples --epochs 100 --mask_rate 0.5 --drop_edge_rate 0.3
+# ./run_graphmae10.sh cpu-epyc-2 ltspice_demos 200 0.2 0.3 
+# ./run_graphmae10.sh cpu-epyc-2 kicad_github 200 0.3 0.3
+# ./run_graphmae10.sh cpu-epyc-2 ltspice_examples 200 0.5 0.3  
+
+# ./run_graphmae10.sh cpu-epyc-2 ltspice_demos 200 0.2 0.3 
+# ./run_graphmae10.sh cpu-epyc-2 kicad_github 200 0.3 0.3
+# ./run_graphmae10.sh cpu-epyc-2 ltspice_examples 200 0.5 0.3  
+
+# ./run_graphmae10.sh cpu-epyc-2 ltspice_demos 200 0.2 0.3 
+# ./run_graphmae10.sh cpu-epyc-2 kicad_github 200 0.3 0.3
+# ./run_graphmae10.sh cpu-epyc-2 ltspice_examples 200 0.5 0.3  
 
 
-# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name ltspice_examples --epochs 100 --mask_rate 0.5 --drop_edge_rate 0.5
+# ./run_graphmae10.sh cpu-epyc-2 ltspice_examples 200 0.5 0.3 
+# ./run_graphmae10.sh cpu-epyc-2 ltspice_examples 100 0.5 0.3 
+# ./run_graphmae10.sh cpu-epyc-2 ltspice_examples 100 0.5 0.5 
+# ./run_graphmae10.sh cpu-epyc-2 kicad_github 200 0.5 0.3  
+# ./run_graphmae10.sh cpu-epyc-2 kicad_github 200  
+# ./run_graphmae10.sh cpu-epyc-2 kicad_github 100 0.5 0.3 
+# ./run_graphmae10.sh cpu-epyc-2 kicad_github 100 0.5 0.5 
+
+
+
+
+
+
+
+
+
+
+# # Default (unfrozen, 5-fold)
+# ./run_graphmae10.sh cpu-epyc-2 ltspice_demos 200 0.5 0.3 false
+
+
+
+
+
+
+
+
+# ./run_cpu_safe.sh main.py cpu-epyc-2 --dataset_name ltspice_demos --epochs 200 --pretrain_10_percent

@@ -56,8 +56,7 @@ class PreModel(nn.Module):
             hidden_channels=enc_num_hidden,
             num_layers=num_layers,
             num_classes=5,
-            train_eps=True,
-            drop_prob=feat_drop
+            dropout=feat_drop
             )
 
         dec_in_dim = sum(self.encoder.hidden_channels)
@@ -69,8 +68,7 @@ class PreModel(nn.Module):
             hidden_channels=dec_num_hidden,
             num_layers=1,
             num_classes=5,
-            train_eps=True,
-            drop_prob=feat_drop,
+            dropout=feat_drop,
             last_mlp_layer=True,
             last_dim=in_dim
         )

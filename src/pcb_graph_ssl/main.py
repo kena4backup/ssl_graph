@@ -6,13 +6,13 @@ import torch_geometric.data as Data
 from torch.nn import Module
 from typing import Callable
 from datetime import datetime
-from train_eval_function import train, test
-from models import SimpleGIN
+from pcb_graph_ssl.train_eval_function import train, test
+from pcb_graph_ssl.models import SimpleGIN
 
 from torch_geometric.loader import DataLoader
-from dataset import PCBDataset 
+from pcb_graph_ssl.dataset import PCBDataset 
 
-from utilits import seed_everything, save_model
+from pcb_graph_ssl.utilits import seed_everything, save_model
 
 
 # Device selection: prefer CUDA when available
@@ -31,6 +31,8 @@ parser.add_argument('--seeds', type=int, nargs='+', default=[781, 236, 979, 618,
 # [42, 453, 862, 7472, 2911] 
 parser.add_argument('--lr_decay_step_size', type=int, default=50, help='Step size for learning rate decay')
 parser.add_argument('--lr_decay_factor', type=float, default=0.5, help='Decay factor for learning rate decay')
+parser.add_argument('--pretrain_10_percent', action='store_true', 
+                    help='If set, pre-trains on only 10 percent of the training data (default: False)')
 args= parser.parse_args()
 
 
@@ -49,6 +51,12 @@ def train_test_initiate(train_loader: DataLoader,test_loader: DataLoader, epochs
     # model.reset_parameters()
     in_dim=train_dataset.num_features
     num_classes=train_dataset.num_classes
+        # Create the 90/10 split
+    if args.pretrain_10_percent:
+        print("Pre-training on 90 percent of the training data...")
+        pretrain_data , _ = train_dataset.get_split_subsets(train_ratio=0.9)
+    else:
+        pretrain_data = train_dataset
 
     model = SimpleGIN(in_channels=in_dim, hidden_channels=hidden_channels, num_layers=num_layers, num_classes=num_classes)
     # Move model to selected device (GPU if available)

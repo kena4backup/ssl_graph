@@ -14,7 +14,15 @@ def train(train_loader: DataLoader,
     '''
     model.train()
     loss_total = 0
-    aug_prob = train_loader.dataset.aug_prob
+    if isinstance(train_loader.dataset, torch.utils.data.Subset):
+        aug_prob = train_loader.dataset.dataset.aug_prob
+        tot = len(train_loader.dataset)
+    else:
+        aug_prob = train_loader.dataset.aug_prob
+        tot = len(train_loader.dataset)
+
+    
+    # aug_prob = train_loader.dataset.aug_prob
     n_aug = np.random.choice(25, 1, p=aug_prob)[0]
     n_aug1, n_aug2 = n_aug//5, n_aug%5
 
@@ -32,13 +40,20 @@ def train(train_loader: DataLoader,
 
         loss_total += loss.item() * data1.num_graphs
      
-    train_loss = loss_total / (len(train_loader.dataset))
+    # train_loss = loss_total / (len(train_loader.dataset))
+    train_loss = loss_total / tot
     aug_prob = joao(train_loader, model, gamma_joao, criterion, device)
     return train_loss, aug_prob
 
 
 def joao(loader, model, gamma_joao, criterion, device):
-    aug_prob = loader.dataset.aug_prob
+    if isinstance(loader.dataset, torch.utils.data.Subset):
+        aug_prob = loader.dataset.dataset.aug_prob
+    else:
+        aug_prob = loader.dataset.aug_prob
+    # aug_prob = loader.dataset.aug_prob
+
+
     # calculate augmentation loss
     loss_aug = np.zeros(25)
 
@@ -46,11 +61,21 @@ def joao(loader, model, gamma_joao, criterion, device):
     for n in range(25):
         _aug_prob = np.zeros(25)
         _aug_prob[n] = 1
-        loader.dataset.set_aug_prob(_aug_prob)
+
+        if isinstance(loader.dataset, torch.utils.data.Subset):
+            loader.dataset.dataset.set_aug_prob(_aug_prob)
+            tot = len(loader.dataset)
+            batch_size = loader.batch_size
+        else:
+            loader.dataset.set_aug_prob(_aug_prob)  
+            tot = len(loader.dataset)  
+            batch_size = loader.batch_size  
+        # loader.dataset.set_aug_prob(_aug_prob) 
 
         n_aug1, n_aug2 = n//5, n%5
 
-        count, count_stop = 0, len(loader.dataset)//(loader.batch_size*10)+1 # for efficiency, we only use around 10% of data to estimate the loss
+        count, count_stop = 0, tot//(batch_size *10)+1 # for efficiency, we only use around 10% of data to estimate the loss
+        # count, count_stop = 0, len(loader.dataset)//(loader.batch_size*10)+1 # for efficiency, we only use around 10% of data to estimate the loss
         with torch.no_grad():
             for _, data1, data2 in loader:
                 data1 = data1.to(device)
@@ -62,7 +87,7 @@ def joao(loader, model, gamma_joao, criterion, device):
                 count += 1
                 if count == count_stop:
                     break
-        loss_aug[n] /= (count*loader.batch_size)
+        loss_aug[n] /= (count*batch_size )
 
     # view selection, projected gradient descent, reference: https://arxiv.org/abs/1906.03563
     beta = 1

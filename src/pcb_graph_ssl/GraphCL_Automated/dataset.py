@@ -112,6 +112,26 @@ class PCBDataset(InMemoryDataset):
                 os.path.join(self.processed_dir, f"{name}_test.pt")
             )
 
+    def get_split_subsets(self, pretrain_ratio=0.9, seed=42):
+        """
+        Splits the current dataset into two Subsets.
+        Default: 90% for unlabeled pre-training, 10% for labeled fine-tuning.
+        """
+        import numpy as np
+        from torch.utils.data import Subset
+        
+        # Ensure reproducibility across main.py and main_finetune.py
+        rng = np.random.default_rng(seed)
+        indices = np.arange(len(self))
+        rng.shuffle(indices)
+        
+        split_idx = int(len(self) * pretrain_ratio)
+        pretrain_indices = indices[:split_idx]
+        finetune_indices = indices[split_idx:]
+        
+        return Subset(self, pretrain_indices), Subset(self, finetune_indices)
+     
+
     def set_aug_mode(self, aug_mode='none'):
         self.aug_mode = aug_mode
 
