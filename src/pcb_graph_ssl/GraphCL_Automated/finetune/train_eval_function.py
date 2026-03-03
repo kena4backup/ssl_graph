@@ -83,4 +83,4 @@ def test(test_loader: DataLoader, model : Module , criterion: Callable ) -> floa
     test_recall_score = recall_score(y_total, pred_total, average='weighted',zero_division=0)
     test_precision_score = precision_score(y_total, pred_total, average='weighted',zero_division=0)
 
-    return test_loss, test_accuracy, test_f1_score, test_recall_score, test_precision_score , sum(f1_estimates) / len(f1_estimates)
+    return test_loss, test_accuracy, test_f1_score, test_recall_score, test_precision_score
