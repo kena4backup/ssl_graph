@@ -20,7 +20,7 @@ parser.add_argument('--epochs', type=int, default=250, help='training epochs')
 parser.add_argument('--batch_size', type=int, default=128, help='batch size')
 parser.add_argument('--lr', type=float, default=0.001, help='learning rate')
 parser.add_argument('--dropout', type=float, default=0.5, help='Dropout probability')
-parser.add_argument('--lr_decay_step_size', type=int, default=50, help='Step size for learning rate decay')
+parser.add_argument('--lr_decay_step_size', type=int, default=10, help='Step size for learning rate decay')
 parser.add_argument('--lr_decay_factor', type=float, default=0.5, help='Decay factor for learning rate decay')
 parser.add_argument('--early_stopping', action='store_true', default=True, help='Enable early stopping based on validation F1 score (default: True)')
 parser.add_argument('--no_early_stopping', dest='early_stopping', action='store_false', help='Disable early stopping')
@@ -67,7 +67,7 @@ def _get_labels(dataset):
 
 def _get_experiment_log_path(dataset_name: str):
     """One persistent log file per dataset for GraphMAE finetune experiments."""
-    log_dir = Path('experiment_logs_kfold')
+    log_dir = Path('experiment_kfold_cos')
     log_dir.mkdir(parents=True, exist_ok=True)
     return log_dir / f'{dataset_name}_graphmae_finetune_experiments.txt'
 
@@ -426,3 +426,10 @@ if __name__ == '__main__':
 # ./run_cpu_safe.sh finetune/main_finetune.py cpu-epyc-2 --pretrained_model_path "src/pcb_graph_ssl/GraphMAE/saved10Percentlog/kicad_github/20260301_223059_236_0.3_200_32_0.01_0.3_pretrained_encoderModel.pt"  --pretrain_10_percent
 # ./run_cpu_safe.sh finetune/main_finetune.py cpu-epyc-2 --pretrained_model_path "src/pcb_graph_ssl/GraphMAE/saved10Percentlog/ltspice_demos/20260301_223055_236_0.2_200_32_0.01_0.3_pretrained_encoderModel.pt"  --pretrain_10_percent 
 # ./run_cpu_safe.sh finetune/main_finetune.py cpu-epyc-2 --pretrained_model_path "src/pcb_graph_ssl/GraphMAE/saved10Percentlog/ltspice_examples/20260301_223055_236_0.5_200_32_0.01_0.3_pretrained_encoderModel.pt"  --pretrain_10_percent 
+
+
+# ___________________cos
+# ./run_cpu_safe.sh finetune/main_finetune.py cpu-epyc-2 --pretrained_model_path "savedcos/kicad_github/20260303_002623_236_0.5_100_128_0.001_0.3_pretrained_encoderModel.pt"  --batch_size 128 --lr 0.001 --epochs 100 
+# ./run_cpu_safe.sh finetune/main_finetune.py cpu-epyc-2 --pretrained_model_path "savedcos/ltspice_demos/20260303_002623_236_0.5_100_128_0.001_0.3_pretrained_encoderModel.pt"  --batch_size 128 --lr 0.001 --epochs 100 
+# ./run_cpu_safe.sh finetune/main_finetune.py cpu-epyc-2 --pretrained_model_path "savedcos/ltspice_examples/20260303_002623_236_0.5_100_128_0.001_0.3_pretrained_encoderModel.pt"  --batch_size 128 --lr 0.001 --epochs 100 
+
