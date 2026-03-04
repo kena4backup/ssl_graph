@@ -51,10 +51,10 @@ def train_test_initiate_pre(dataset_name: str,
     train_dataset = train_dataset.shuffle()
     train_dataset_aug1 = deepcopy(train_dataset)
     train_dataset_aug1.aug_type = args.aug_type_1
-    train_dataset_aug1.aug_prob = args.aug_prob_1
+    train_dataset_aug1.aug_ratio = args.aug_prob_1
     train_dataset_aug2 = deepcopy(train_dataset)
     train_dataset_aug2.aug_type = args.aug_type_2
-    train_dataset_aug2.aug_prob = args.aug_prob_2
+    train_dataset_aug2.aug_ratio = args.aug_prob_2
     train_dataloader_aug = DataLoader(train_dataset, batch_size=args.batch_size, shuffle=False)
     train_dataloader_aug1 = DataLoader(train_dataset_aug1, batch_size=args.batch_size, shuffle=False)
     train_dataloader_aug2 = DataLoader(train_dataset_aug2, batch_size=args.batch_size, shuffle=False)
@@ -108,15 +108,19 @@ if __name__ == '__main__':
         seed_everything(seed)
         train_test_initiate_pre(dataset_name=args.dataset_name, lr=args.lr, lr_decay_step_size=args.lr_decay_step_size, lr_decay_factor=args.lr_decay_factor)
     
-# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name ltspice_demos --aug_type_1 drop_nodes  --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
-# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name ltspice_demos --aug_type_1 drop_nodes  --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.7 --epochs 255  --seeds 781 236 979 618 810
-# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name ltspice_demos --aug_type_1 drop_nodes  --aug_prob_1 0.3 --aug_type_2 none --aug_prob_2 0.0 --epochs 255  --seeds 781 236 979 618 810
-# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name ltspice_demos --aug_type_1 drop_nodes  --aug_prob_1 0.3 --aug_type_2 drop_nodes --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
+# ./run_cpu.sh main_pre.py cpu-epyc-1 --dataset_name ltspice_demos --aug_type_1 drop_nodes  --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.7 --epochs 255  --seeds 781 236 979 618 810 --num_layers 4 --batch_size 128 --lr 0.001 --hidden_channels 32 32 32 32
+# ./run_cpu.sh main_pre.py cpu-epyc-1 --dataset_name ltspice_demos --aug_type_1 drop_nodes  --aug_prob_1 0.3 --aug_type_2 permute_edges --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810 --num_layers 4 --batch_size 128 --lr 0.001 --hidden_channels 32 32 32 32
+# ./run_cpu.sh main_pre.py cpu-epyc-1 --dataset_name ltspice_demos --aug_type_1 drop_nodes  --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810 --num_layers 4 --batch_size 128 --lr 0.001 --hidden_channels 32 32 32 32
 
-# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name kicad_github --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 mask_nodes --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
-# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name kicad_github --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 permute_edges --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
-# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name kicad_github --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
+# ./run_cpu.sh main_pre.py cpu-epyc-1 --dataset_name kicad_github --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 mask_nodes --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810 --num_layers 4 --batch_size 128 --lr 0.001 --hidden_channels 32 32 32 32
+# ./run_cpu.sh main_pre.py cpu-epyc-1 --dataset_name kicad_github --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 permute_edges --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810 --num_layers 4 --batch_size 128 --lr 0.001 --hidden_channels 32 32 32 32
+# ./run_cpu.sh main_pre.py cpu-epyc-1 --dataset_name kicad_github --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810 --num_layers 4 --batch_size 128 --lr 0.001 --hidden_channels 32 32 32 32
 
-# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name ltspice_examples --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 mask_nodes --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
-# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name ltspice_examples --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 permute_edges --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
-# ./run_cpu.sh pre_train_ssl/main_pre.py cpu-epyc-8 --dataset_name ltspice_examples --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810
+# ./run_cpu.sh main_pre.py cpu-epyc-1 --dataset_name ltspice_examples --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 mask_nodes --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810 --num_layers 4 --batch_size 128 --lr 0.001  --hidden_channels 32 32 32 32
+# ./run_cpu.sh main_pre.py cpu-epyc-1 --dataset_name ltspice_examples --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 permute_edges --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810 --num_layers 4 --batch_size 128 --lr 0.001 --hidden_channels 32 32 32 32
+# ./run_cpu.sh main_pre.py cpu-epyc-1 --dataset_name ltspice_examples --aug_type_1 drop_nodes --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.3 --epochs 255  --seeds 781 236 979 618 810 --num_layers 4 --batch_size 128 --lr 0.001 --hidden_channels 32 32 32 32
+
+
+# ./run_cpu.sh main_pre.py cpu-epyc-1 --dataset_name ltspice_examples --aug_type_1 subgraph --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.3 --epochs 100  --seeds 781 236 979 618 810
+# ./run_cpu.sh main_pre.py cpu-epyc-1 --dataset_name kicad_github --aug_type_1 subgraph --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.3 --epochs 100  --seeds 781 236 979 618 810
+# ./run_cpu.sh main_pre.py cpu-epyc-1 --dataset_name ltspice_demos --aug_type_1 subgraph --aug_prob_1 0.3 --aug_type_2 subgraph --aug_prob_2 0.3 --epochs 100  --seeds 781 236 979 618 810 

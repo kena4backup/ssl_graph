@@ -14,7 +14,7 @@ parser.add_argument('--dataset_name', type=str, default="ltspice_examples", choi
 parser.add_argument('--epochs', type=int, default=255, help='training epochs')
 parser.add_argument('--batch_size', type=int, default=32, help='batch size')
 parser.add_argument('--aug_mode', type=str, default="sample")
-parser.add_argument('--aug_ratio', type=float, default=0.2)
+parser.add_argument('--aug_ratio', type=float, default=0.3)
 parser.add_argument('--gamma_joao', type=float, default=0.1)
 parser.add_argument('--lr', type=float, default=0.01, help='learning rate')
 parser.add_argument('--seeds', type=int, nargs='+', default=[781, 236, 979, 618, 810], help='seeds list for multiple runs')
@@ -91,6 +91,6 @@ if __name__ == "__main__":
                            seed=seed,
                            device=device
                            )
-# ./run_cpu.sh main.py cpu-epyc-2 --dataset_name ltspice_examples
-# ./run_cpu.sh main.py cpu-epyc-2 --dataset_name ltspice_demos --epochs 350
-# ./run_cpu.sh main.py cpu-epyc-2 --dataset_name kicad_github --epochs 500 
+# ./run_cpu.sh main.py cpu-epyc-2 --dataset_name ltspice_examples --epochs 255 
+# ./run_cpu.sh main.py cpu-epyc-2 --dataset_name ltspice_demos --epochs 255
+# ./run_cpu.sh main.py cpu-epyc-2 --dataset_name kicad_github --epochs 255
